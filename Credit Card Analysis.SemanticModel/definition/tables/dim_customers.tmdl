@@ -84,8 +84,8 @@ table dim_customers
 	/// Total spend May-October, INR (SQL).
 	column total_spend
 		dataType: int64
-		formatString: #,0
 		isHidden
+		formatString: #,0
 		lineageTag: 0e0a5f05-3d8f-45f5-a29e-5735d0b44bff
 		summarizeBy: none
 		sourceColumn: total_spend
@@ -95,8 +95,8 @@ table dim_customers
 	/// Average monthly spend, INR (SQL: total_spend / 6).
 	column avg_monthly_spend
 		dataType: int64
-		formatString: #,0
 		isHidden
+		formatString: #,0
 		lineageTag: 9541bac2-b0de-461e-881a-1427478643a8
 		summarizeBy: none
 		sourceColumn: avg_monthly_spend
@@ -106,8 +106,8 @@ table dim_customers
 	/// Income utilization in percent points (SQL: total_spend / 6 / avg_income * 100).
 	column income_utilization_pct
 		dataType: double
-		formatString: 0.00
 		isHidden
+		formatString: 0.00
 		lineageTag: fc9845d7-8c02-4a98-8eed-7e31e691a6b6
 		summarizeBy: none
 		sourceColumn: income_utilization_pct
