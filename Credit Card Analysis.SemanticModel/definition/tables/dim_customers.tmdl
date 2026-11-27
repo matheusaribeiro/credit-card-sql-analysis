@@ -1,4 +1,5 @@
-/// Customer dimension: one row per customer (4,000 customers in 5 cities).
+/// Customer table: one row per customer, loaded from customer_utilization.csv, the output of the SQL view customer_utilization.
+/// Income utilization and monthly spend are calculated in SQL, not in DAX.
 table dim_customers
 	lineageTag: 0c32ab90-5c36-4398-8c07-a0ae7e715e3b
 
@@ -62,14 +63,64 @@ table dim_customers
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Age label from SQL (CASE WHEN).
+	column age_category
+		dataType: string
+		lineageTag: b5b44e7d-daa1-482e-a3d4-2e6e42a3e29a
+		summarizeBy: none
+		sourceColumn: age_category
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Income band from SQL (CASE WHEN).
+	column income_range
+		dataType: string
+		lineageTag: 49dbb631-7444-47b3-98f0-80d5e0d82376
+		summarizeBy: none
+		sourceColumn: income_range
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Total spend May-October, INR (SQL).
+	column total_spend
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 0e0a5f05-3d8f-45f5-a29e-5735d0b44bff
+		summarizeBy: none
+		sourceColumn: total_spend
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Average monthly spend, INR (SQL: total_spend / 6).
+	column avg_monthly_spend
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 9541bac2-b0de-461e-881a-1427478643a8
+		summarizeBy: none
+		sourceColumn: avg_monthly_spend
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Income utilization in percent points (SQL: total_spend / 6 / avg_income * 100).
+	column income_utilization_pct
+		dataType: double
+		formatString: 0.00
+		isHidden
+		lineageTag: fc9845d7-8c02-4a98-8eed-7e31e691a6b6
+		summarizeBy: none
+		sourceColumn: income_utilization_pct
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_customers = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents(DataFolder & "dim_customers.csv"), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "customer_utilization.csv"), [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    #"Renamed Columns" = Table.RenameColumns(#"Promoted Headers", {{"marital status", "marital_status"}}),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns", {{"customer_id", type text}, {"age_group", type text}, {"city", type text}, {"occupation", type text}, {"gender", type text}, {"marital_status", type text}, {"avg_income", Int64.Type}})
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"customer_id", type text}, {"age_group", type text}, {"city", type text}, {"occupation", type text}, {"gender", type text}, {"marital_status", type text}, {"avg_income", Int64.Type}, {"age_category", type text}, {"income_range", type text}, {"total_spend", Int64.Type}, {"avg_monthly_spend", Int64.Type}, {"income_utilization_pct", type number}}, "en-US")
 				in
 				    #"Changed Type"
 

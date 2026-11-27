@@ -20,14 +20,8 @@ table 'Measures Table'
 		displayFolder: 02 Spend
 		lineageTag: ebb2a087-0c03-418c-808f-72a43d53edef
 
-	/// Number of months in the current selection (6 = May to October).
-	measure Months = DISTINCTCOUNT ( fact_spends[month] )
-		formatString: 0
-		displayFolder: 02 Spend
-		lineageTag: b3d41295-ec71-4835-aa06-bd5ef4995e99
-
-	/// Average spend per customer per month, INR.
-	measure 'Avg Monthly Spend' = DIVIDE ( [Total Spend], [Months] * [Customers] )
+	/// Average monthly spend per customer, INR, from the SQL column avg_monthly_spend.
+	measure 'Avg Monthly Spend' = AVERAGE ( dim_customers[avg_monthly_spend] )
 		formatString: "₹"#,0
 		displayFolder: 02 Spend
 		lineageTag: 17f77ce2-9e45-45f2-9f0d-97f07b42d94a
@@ -50,22 +44,8 @@ table 'Measures Table'
 		displayFolder: 03 Payments
 		lineageTag: 7a661892-5220-4642-aff7-d60630e540c6
 
-	/// Share of spend paid by UPI.
-	measure 'UPI Share %' = DIVIDE ( CALCULATE ( [Total Spend], fact_spends[payment_type] = "UPI" ), [Total Spend] )
-		formatString: 0.0%
-		displayFolder: 03 Payments
-		lineageTag: d3cf0c1e-d150-413f-8250-b35540a47feb
-
-	/// Average income utilization: average monthly spend divided by monthly income, averaged across customers.
-	measure 'Income Utilization %' =
-			-- Key metric: for each customer, average monthly spend / monthly income; then the average across customers.
-			-- Matches the SQL view customer_utilization (42.95% overall).
-			VAR _months = [Months]
-			RETURN
-			    AVERAGEX (
-			        dim_customers,
-			        DIVIDE ( CALCULATE ( SUM ( fact_spends[spend] ) ), _months * dim_customers[avg_income] )
-			    )
+	/// Key metric, calculated in SQL (view customer_utilization) and averaged here: 42.95% overall.
+	measure 'Income Utilization %' = DIVIDE ( AVERAGE ( dim_customers[income_utilization_pct] ), 100 )
 		formatString: 0.0%
 		displayFolder: 04 Utilization
 		lineageTag: bf40f3df-31be-47f3-bd19-e2ecd38a7612

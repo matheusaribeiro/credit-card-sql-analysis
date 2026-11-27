@@ -187,6 +187,10 @@ SELECT p.*,
 FROM customer_profile p
 JOIN spend_per_customer s ON s.customer_id = p.customer_id;
 
+-- Export the per-customer results for the Power BI report (psql command).
+-- Power BI reads this file, so the key metric is calculated once, here in SQL.
+\copy (SELECT * FROM customer_utilization ORDER BY customer_id) TO 'customer_utilization.csv' CSV HEADER
+
 -- Overall: 42.95% on average (range 14.3% to 77.4%)
 SELECT ROUND(AVG(income_utilization_pct), 2) AS avg_utilization_pct,
        MIN(income_utilization_pct)           AS min_pct,
