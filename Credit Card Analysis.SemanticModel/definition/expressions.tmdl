@@ -1,0 +1,6 @@
+/// Folder containing dim_customers.csv and fact_spends.csv (must end with a backslash).
+expression DataFolder = "C:\GitHub\credit-card-sql-analysis\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d10aff4a-173f-4abd-b539-706ced5c9e1c
+
+	annotation PBI_ResultType = Text
+

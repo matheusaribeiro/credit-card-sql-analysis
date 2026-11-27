@@ -1,0 +1,77 @@
+/// Customer dimension: one row per customer (4,000 customers in 5 cities).
+table dim_customers
+	lineageTag: 0c32ab90-5c36-4398-8c07-a0ae7e715e3b
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 9941a20a-70db-47db-8dd6-50418f4562ef
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_group
+		dataType: string
+		lineageTag: b523d643-5ee5-419f-9075-0817ac3e194b
+		summarizeBy: none
+		sourceColumn: age_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: d04bba39-c286-4cf8-9230-ddce0f21c178
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column occupation
+		dataType: string
+		lineageTag: 1dab8385-93a9-4693-98ff-b7e1bf61933b
+		summarizeBy: none
+		sourceColumn: occupation
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: f9f12244-e489-4d00-8d1e-382de03b5a9f
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Average monthly income, INR.
+	column avg_income
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: b5d576ea-e23c-476b-bc16-045d200b60f3
+		summarizeBy: none
+		sourceColumn: avg_income
+
+		annotation SummarizationSetBy = Automatic
+
+	column marital_status
+		dataType: string
+		lineageTag: c8652ad1-2339-4d31-9aba-c405a40d4e41
+		summarizeBy: none
+		sourceColumn: marital_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_customers.csv"), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Renamed Columns" = Table.RenameColumns(#"Promoted Headers", {{"marital status", "marital_status"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns", {{"customer_id", type text}, {"age_group", type text}, {"city", type text}, {"occupation", type text}, {"gender", type text}, {"marital_status", type text}, {"avg_income", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

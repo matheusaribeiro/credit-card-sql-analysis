@@ -1,0 +1,110 @@
+/// Measures table.
+table 'Measures Table'
+	lineageTag: 99363cc2-dcf7-42d0-bb1e-c2875e24b6e3
+
+	/// Number of customers in the current selection.
+	measure Customers = COUNTROWS ( dim_customers )
+		formatString: #,0
+		displayFolder: 01 Customers
+		lineageTag: b0e1fb74-bfec-4f4a-a4e1-335f46dd7a58
+
+	/// Average monthly income per customer, INR.
+	measure 'Avg Monthly Income' = AVERAGE ( dim_customers[avg_income] )
+		formatString: "₹"#,0
+		displayFolder: 01 Customers
+		lineageTag: 180ede89-ed36-43b7-b0ad-776ca9de3955
+
+	/// Total amount spent, INR.
+	measure 'Total Spend' = SUM ( fact_spends[spend] )
+		formatString: "₹"#,0
+		displayFolder: 02 Spend
+		lineageTag: ebb2a087-0c03-418c-808f-72a43d53edef
+
+	/// Number of months in the current selection (6 = May to October).
+	measure Months = DISTINCTCOUNT ( fact_spends[month] )
+		formatString: 0
+		displayFolder: 02 Spend
+		lineageTag: b3d41295-ec71-4835-aa06-bd5ef4995e99
+
+	/// Average spend per customer per month, INR.
+	measure 'Avg Monthly Spend' = DIVIDE ( [Total Spend], [Months] * [Customers] )
+		formatString: "₹"#,0
+		displayFolder: 02 Spend
+		lineageTag: 17f77ce2-9e45-45f2-9f0d-97f07b42d94a
+
+	/// Share of the total spend in the current slicer selection.
+	measure 'Spend Share %' = DIVIDE ( [Total Spend], CALCULATE ( [Total Spend], ALLSELECTED () ) )
+		formatString: 0.0%
+		displayFolder: 02 Spend
+		lineageTag: 1476cd99-0b8b-44ac-965f-0e6656b9918d
+
+	/// Each category's share of the group's spend (used in the category x age group matrix).
+	measure 'Category Share of Group %' = DIVIDE ( [Total Spend], CALCULATE ( [Total Spend], ALLSELECTED ( fact_spends[category] ) ) )
+		formatString: 0.0%
+		displayFolder: 02 Spend
+		lineageTag: 1b0c756e-61b1-480b-8aa8-aee5ca19bec6
+
+	/// Share of spend paid by credit card.
+	measure 'Credit Card Share %' = DIVIDE ( CALCULATE ( [Total Spend], fact_spends[payment_type] = "Credit Card" ), [Total Spend] )
+		formatString: 0.0%
+		displayFolder: 03 Payments
+		lineageTag: 7a661892-5220-4642-aff7-d60630e540c6
+
+	/// Share of spend paid by UPI.
+	measure 'UPI Share %' = DIVIDE ( CALCULATE ( [Total Spend], fact_spends[payment_type] = "UPI" ), [Total Spend] )
+		formatString: 0.0%
+		displayFolder: 03 Payments
+		lineageTag: d3cf0c1e-d150-413f-8250-b35540a47feb
+
+	/// Average income utilization: average monthly spend divided by monthly income, averaged across customers.
+	measure 'Income Utilization %' =
+			-- Key metric: for each customer, average monthly spend / monthly income; then the average across customers.
+			-- Matches the SQL view customer_utilization (42.95% overall).
+			VAR _months = [Months]
+			RETURN
+			    AVERAGEX (
+			        dim_customers,
+			        DIVIDE ( CALCULATE ( SUM ( fact_spends[spend] ) ), _months * dim_customers[avg_income] )
+			    )
+		formatString: 0.0%
+		displayFolder: 04 Utilization
+		lineageTag: bf40f3df-31be-47f3-bd19-e2ecd38a7612
+
+	/// Share of customers in the core segment: salaried IT employees aged 25-45.
+	measure 'Core Segment Customers %' =
+			DIVIDE (
+			    CALCULATE ( [Customers], dim_customers[occupation] = "Salaried IT Employees", dim_customers[age_group] IN { "25-34", "35-45" } ),
+			    [Customers]
+			)
+		formatString: 0.0%
+		displayFolder: 05 Core Segment
+		lineageTag: 7901a3c3-6b4b-4bb4-8523-55a7b775308d
+
+	/// Share of total spend from the core segment.
+	measure 'Core Segment Spend %' =
+			DIVIDE (
+			    CALCULATE ( [Total Spend], dim_customers[occupation] = "Salaried IT Employees", dim_customers[age_group] IN { "25-34", "35-45" } ),
+			    [Total Spend]
+			)
+		formatString: 0.0%
+		displayFolder: 05 Core Segment
+		lineageTag: 443509f9-ec49-4210-80a4-d16b9aa90694
+
+	/// Income utilization of the core segment.
+	measure 'Core Segment Utilization %' = CALCULATE ( [Income Utilization %], dim_customers[occupation] = "Salaried IT Employees", dim_customers[age_group] IN { "25-34", "35-45" } )
+		formatString: 0.0%
+		displayFolder: 05 Core Segment
+		lineageTag: b66a795b-7ed3-4a06-8511-49c1eafe27c0
+
+	partition 'Measures Table' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

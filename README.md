@@ -1,11 +1,11 @@
-# Credit Card Launch Analysis — SQL Project
+# Credit Card Launch Analysis — SQL & Power BI Project
 
-**Who should a bank's new credit card be built for? A PostgreSQL analysis of 4,000 customers and 864,000 spend records.**
+**Who should a bank's new credit card be built for? A PostgreSQL analysis of 4,000 customers and 864,000 spend records, delivered as a Power BI report.**
 
-![Income utilization by occupation and city](images/01-income-utilization.png)
+![Power BI overview](images/pbi-01-overview.png)
 
-**Tools:** PostgreSQL 16 · SQL
-**Skills:** Data quality checks · Aggregations and joins · CTEs and views · Window functions (`RANK`, `NTILE`, `SUM() OVER`) · `FILTER` clauses · Customer segmentation · Business recommendations
+**Tools:** PostgreSQL 16 · SQL · Power BI (PBIP: TMDL model + PBIR report) · DAX
+**Skills:** Data quality checks · Aggregations and joins · CTEs and views · Window functions (`RANK`, `NTILE`, `SUM() OVER`) · `FILTER` clauses · DAX measures validated against SQL · Report design · Customer segmentation · Business recommendations
 
 *Portfolio project built on simulated bank customer data. Amounts are in Indian rupees (INR).*
 
@@ -77,20 +77,39 @@ My first version of income utilization used `AVG(spend)` per customer. That gave
 
 ---
 
+## Power BI report
+
+The same analysis as a 4-page interactive report, filterable by city, age group, occupation and gender. Open [`Credit Card Analysis.pbip`](Credit%20Card%20Analysis.pbip) in Power BI Desktop.
+
+- **Model:** star schema with `fact_spends` (864,000 rows) and `dim_customers`, loaded from the two CSVs through a `DataFolder` parameter
+- **13 DAX measures** in display folders, each with a description. `Income Utilization %` averages each customer's monthly spend ÷ income, exactly like the SQL view; the report figures were checked against the SQL results (42.95% overall)
+- **Pages:** Overview · Spending · Segments · Recommendations, with chart titles that state the finding
+
+| | |
+|:-:|:-:|
+| ![Spending](images/pbi-02-spending.png) | ![Segments](images/pbi-03-segments.png) |
+
+![Recommendations](images/pbi-04-recommendations.png)
+
+---
+
 ## Built with AI
 
 | I built the foundation | AI accelerated | I decided and validated |
 |---|---|---|
-| Loaded the data into PostgreSQL | Diagnosed and fixed the income-utilization metric | Scope: SQL only |
+| Loaded the data into PostgreSQL | Diagnosed and fixed the income-utilization metric | Scope and report pages |
 | Demographic classification queries | Data quality checks | Which segments matter and why |
 | Spending queries by category, payment, month, gender, city and occupation | Organized the work into one documented script | Reviewed every query result |
 | Window-function exploration (`FIRST_VALUE`, `NTH_VALUE`, `NTILE`) | Segment sizing and charts | Final recommendations |
+| First Power BI version of the dashboard | Rebuilt the Power BI model, measures and pages as code | A completely new layout; checked every number against SQL |
 
-**Tools:** Claude, working against a PostgreSQL database.
+**Tools:** Claude, working against a PostgreSQL database and the Power BI Modeling MCP server.
 
 ---
 
 ## How to run it
+
+**SQL**
 
 1. Install PostgreSQL and create an empty database (for example `mitron`).
 2. Open a terminal in this folder and run:
@@ -99,12 +118,20 @@ My first version of income utilization used `AVG(spend)` per customer. That gave
    ```
    The setup section uses `\copy`, a psql command. In DBeaver or pgAdmin, run the `CREATE TABLE` statements, import the two CSVs with the import wizard, and then run the rest of the script.
 
+**Power BI**
+1. Open `Credit Card Analysis.pbip` in Power BI Desktop.
+2. Go to **Transform data → Edit parameters** and set `DataFolder` to the folder where you saved this repository, ending with a backslash.
+3. Click **Refresh**.
+
 ## Repository structure
 ```
 ├── credit_card_analysis.sql           # The full analysis, sections 0–5
+├── Credit Card Analysis.pbip          # Power BI report: open this in Power BI Desktop
+├── Credit Card Analysis.Report/       # Report pages (PBIR)
+├── Credit Card Analysis.SemanticModel/ # Model and DAX measures (TMDL)
 ├── dim_customers.csv                  # 4,000 customers: age, city, occupation, gender, income
 ├── fact_spends.csv                    # 864,000 rows: customer × month × category × payment type
-└── images/                            # Charts used in this README
+└── images/                            # Charts and report screenshots used in this README
 ```
 
 ---

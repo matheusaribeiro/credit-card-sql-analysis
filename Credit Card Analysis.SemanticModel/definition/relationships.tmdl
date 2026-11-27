@@ -1,0 +1,4 @@
+relationship 3962761e-2378-4469-954f-c548474ca75a
+	fromColumn: fact_spends.customer_id
+	toColumn: dim_customers.customer_id
+

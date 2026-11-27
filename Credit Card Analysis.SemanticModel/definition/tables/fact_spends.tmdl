@@ -1,0 +1,72 @@
+/// Spend fact table: one row per customer x month x category x payment type (864,000 rows, May-October).
+table fact_spends
+	lineageTag: 664477cd-4701-48a7-928d-7b4c1d5de3c0
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 9c2ae4f4-c79c-4707-85cd-2bcc5278db66
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: string
+		lineageTag: 46652436-5378-4357-aae1-33ca22e038ac
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 95a46ec9-49bc-4885-a03e-e6d6c5ea8535
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		lineageTag: c850d119-e382-4465-bfba-8a01e72d575d
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Amount spent, INR.
+	column spend
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e30f4813-3f67-4c5f-b599-2c9e8aac94ed
+		summarizeBy: none
+		sourceColumn: spend
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 75d629f3-a9db-49e8-801b-2d088a52c0b6
+		summarizeBy: none
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_spends = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_spends.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"customer_id", type text}, {"month", type text}, {"category", type text}, {"payment_type", type text}, {"spend", Int64.Type}}),
+				    #"Added Month Number" = Table.AddColumn(#"Changed Type", "month_num", each List.PositionOf({"January","February","March","April","May","June","July","August","September","October","November","December"}, [month]) + 1, Int64.Type)
+				in
+				    #"Added Month Number"
+
+	annotation PBI_ResultType = Table
+
