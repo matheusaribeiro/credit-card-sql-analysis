@@ -196,4 +196,4 @@ I built the first version of the dashboard. AI rebuilt the model, the 11 DAX mea
 ---
 
 **Matheus Ribeiro** · PMP · MBA, Duke University
-[LinkedIn](LINKEDIN_URL) · [GitHub](https://github.com/matheusaribeiro)
+[GitHub](https://github.com/matheusaribeiro)
