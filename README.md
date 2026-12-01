@@ -115,7 +115,7 @@ GROUP BY income_range
 ORDER BY customers DESC;        -- 83% of customers earn ₹30K–70K a month
 ```
 
-The more advanced parts of the script (window functions such as `RANK` and `NTILE`, `FILTER` clauses and the segment sizing) were built with AI support; see *Built with AI* below.
+The more advanced parts of the script (window functions such as `RANK` and `NTILE`, `FILTER` clauses and the segment sizing) were built with AI support; see *Built with AI* below. In the script itself, every query is tagged `[Mine]`, `[Mine, edited by AI]` or `[AI-assisted]`.
 
 ### The bug that changed the key metric
 My first version of income utilization used `AVG(spend)` per customer. That gave numbers far too low. The reason is the grain: each row in `fact_spends` is one customer × month × category × payment type, so `AVG(spend)` averages **216 small slices** of spending, not the monthly total. The fix is `SUM(spend) / 6 months / monthly income`, which gives an average utilization of **42.95%**.
@@ -149,7 +149,7 @@ The same analysis as a 4-page interactive report, filterable by city, age group,
 
 | I wrote | AI added | I decided and validated |
 |---|---|---|
-| Created and loaded the tables in PostgreSQL | Found why the key metric was wrong (`AVG` over 216 rows per customer) and wrote the fix | Kept SQL as the focus, with Power BI as a complement |
+| Imported the two CSVs into PostgreSQL | Found why the key metric was wrong (`AVG` over 216 rows per customer) and wrote the fix | Kept SQL as the focus, with Power BI as a complement |
 | Counts with `GROUP BY` by gender, age, city and occupation | Data quality checks: grain, duplicates, outliers | Re-ran and reviewed every query result |
 | Age labels and income bands with `CASE WHEN`, and income bands inside a CTE | Top 3 categories per group with `RANK()` | Chose the segments and the five recommendations |
 | `JOIN`s for spend by gender, city and occupation | Credit card share with `FILTER` | Showed only my own queries as examples ([Core SQL I wrote](#core-sql-i-wrote)) |
